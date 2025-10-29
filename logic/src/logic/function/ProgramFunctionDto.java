@@ -13,5 +13,6 @@ public interface ProgramFunctionDto {
         int getMaxDegree();
         List<String> getInputNames();
 
+
     }
 

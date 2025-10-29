@@ -153,4 +153,5 @@ public class AssignmentInstruction extends AbstractInstruction implements Synthe
         newInstruction = new AssignmentInstruction(this.getVariable(),this.getLabel(), number, this.target, this.getParent());
         return newInstruction;
     }
+
 }

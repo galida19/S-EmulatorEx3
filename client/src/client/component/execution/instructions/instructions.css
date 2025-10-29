@@ -1,0 +1,132 @@
+.root {
+    -fx-font-family: "Segoe UI", "Rubik", Arial, sans-serif;
+    -fx-font-size: 13px;
+}
+
+/* כותרות הטבלאות */
+.table-view .column-header-background {
+    -fx-background-color: linear-gradient(to bottom, #f7f8fb, #eceff4);
+    -fx-border-color: #d7dbe4;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: normal;      /* היה 700 */
+    -fx-text-fill: #2a2f3a;
+    /* אפשרות חלופית אם יש כלל חזק יותר: */
+    /* -fx-font-weight: normal !important; */
+}
+
+
+.table-row-cell:odd   { -fx-background-color: #ffffff; }
+.table-row-cell:even  { -fx-background-color: #fafbfe; }
+.table-row-cell:selected {
+    -fx-text-fill: white;
+}
+.table-row-cell:selected .text { -fx-fill: white; }
+
+.table-view .placeholder .label {
+    -fx-text-fill: #8a93a2;
+    -fx-font-style: italic;
+}
+
+/* יישור עמודות צרות לפי ה-IDs החדשים */
+#instructions_table_number, #instructions_table_bs, #instructions_table_cycles,
+#instructions_chain_table_number, #instructions_chain_table_bs, #instructions_chain_table_cycles {
+    -fx-alignment: CENTER;
+}
+
+/* Summary */
+.summary_line {
+    -fx-background-color: linear-gradient(to right, rgba(56,126,245,0.10), rgba(56,126,245,0.03));
+    -fx-background-radius: 10;
+    -fx-border-color: #cfe0ff;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+.summary_title    { -fx-font-weight: 800; -fx-text-fill: #2a2f3a; }
+.summary_subtitle { -fx-font-weight: 600; -fx-text-fill: #4a5160; }
+.summary_value {
+    -fx-background-color: rgba(0,0,0,0.06);
+    -fx-text-fill: #000;
+    -fx-font-weight: 700;
+    -fx-background-radius: 999;
+    -fx-padding: 2 8;
+}
+
+
+.history_title {
+    -fx-font-size: 14px;
+    -fx-font-weight: 800;
+    -fx-text-fill: #2a2f3a;
+    -fx-padding: 6 0 4 0;
+    -fx-border-color: #e3e7ef;
+    -fx-border-width: 0 0 1 0;
+
+    /* מרכז גם בתוכן הלייבל */
+    -fx-alignment: center;
+    -fx-text-alignment: center;
+}
+
+/* שורה מודגשת */
+.table-row-cell.highlight-row {
+    -fx-background-color: rgba(255, 243, 205, 0.9);
+    -fx-background-insets: 0;
+}
+
+/* השורה הנוכחית */
+.table-row-cell.current-row {
+    -fx-background-color: rgba(100, 181, 246, 0.35);
+    -fx-background-insets: 0;
+}
+
+/* גם מודגשת וגם נוכחית */
+.table-row-cell.highlight-row.current-row {
+    -fx-background-color: linear-gradient(to right,
+    rgba(255, 243, 205, 0.95),
+    rgba(100, 181, 246, 0.45));
+    -fx-background-insets: 0;
+}
+
+/* שהתאים עצמם לא יכסו את צבע השורה */
+.table-row-cell.highlight-row .table-cell,
+.table-row-cell.current-row .table-cell,
+.table-row-cell.highlight-row.current-row .table-cell {
+    -fx-background-color: transparent;
+}
+
+/* ====== בחירה בולטת, גם עם וגם בלי פוקוס ====== */
+.table-view:focused .table-row-cell:selected,
+.table-view .table-row-cell:selected {
+    -fx-background-color: #cfe7ff;   /* כחול עדין וברור */
+    -fx-background-insets: 0;
+}
+
+/* טקסט קריא בבחירה */
+.table-view:focused .table-row-cell:selected .text,
+.table-view .table-row-cell:selected .text {
+    -fx-fill: -fx-selection-bar-text; /* או black */
+}
+.table-view:focused .table-row-cell:selected,
+.table-view .table-row-cell:selected {
+    -fx-text-fill: -fx-selection-bar-text; /* לגיבוי */
+}
+
+/* שהתאים עצמם לא יכסו את צבע הבחירה */
+.table-view .table-row-cell:selected .table-cell {
+    -fx-background-color: transparent;
+}
+
+/* ===== Summary architecture badges ===== */
+.arch-badge {
+    -fx-padding: 2 8;
+    -fx-background-radius: 10;
+    -fx-background-insets: 0;
+}
+
+.arch-ok  { -fx-background-color: rgba(126,207,157,0.35); }  /* ירוק בהיר */
+.arch-bad { -fx-background-color: rgba(202,69,84,0.25); }    /* אדום בהיר */
+.arch-current { -fx-background-color:rgba(126,207,157,0.35); } /* צהוב עדין */
+
+
+

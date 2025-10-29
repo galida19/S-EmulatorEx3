@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<!-- שמרנו על המבנה המקורי (VBox + SplitPane), רק עדכנו שמות fx:id/handlers/stylesheet/Controller -->
+<VBox fx:id="debuggerRoot"
+      alignment="TOP_CENTER"
+      prefHeight="400.0" prefWidth="700.0"
+      stylesheets="@debugger.css"
+      xmlns="http://javafx.com/javafx/24.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="client.component.execution.debugger.DebuggerController">
+
+    <!-- כותרת -->
+    <children>
+        <Label id="debugger-title" text="Debugger\Execution">
+            <padding>
+                <Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/>
+            </padding>
+        </Label>
+
+        <!-- שורת פקדים עליונה: New/Run, מצב ריצה, Stop/Resume/Step, בחירת ארכיטקטורה -->
+        <HBox spacing="7.0" prefHeight="30.0" VBox.vgrow="NEVER">
+            <padding>
+                <Insets top="6.0" right="6.0" bottom="6.0" left="6.0"/>
+            </padding>
+            <children>
+                <!-- שמות מתודות/ids הושוו לגרסה החדשה -->
+                <Button fx:id="btnNewRun" mnemonicParsing="false" onAction="#btnNewRun" text="New run"/>
+                <Button fx:id="btnRun" id="run-button" mnemonicParsing="false" onAction="#btnRun" text="Run"/>
+
+                <!-- מצב ריצה: Regular/Debug עם ToggleGroup אחד -->
+                <VBox prefWidth="70.0" spacing="3.0">
+                    <children>
+                        <RadioButton fx:id="rbRegular" text="regular" selected="true">
+                            <toggleGroup>
+                                <ToggleGroup fx:id="tgMode"/>
+                            </toggleGroup>
+                        </RadioButton>
+                        <RadioButton fx:id="rbDebug" text="debug" toggleGroup="$tgMode"/>
+                    </children>
+                </VBox>
+
+                <Button fx:id="btnStop"   mnemonicParsing="false" onAction="#btnStopListener"   text="Stop"   disable="true"/>
+                <Button fx:id="btnResume" mnemonicParsing="false" onAction="#btnResumeListener" text="Resume" disable="true"/>
+                <Button fx:id="btnStepOver" mnemonicParsing="false" onAction="#btnStepOverListener" text="Step over" disable="true"/>
+
+                <!-- תיבה לבחירת ארכיטקטורה (התווסף) -->
+                <VBox spacing="3.0">
+                    <children>
+                        <Label text="Architecture:"/>
+                        <ComboBox fx:id="architectureCbox" prefWidth="150.0"
+                                  onAction="#onArchitectureSelectedListener"/>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+
+        <!-- גוף החלון: משתנים משמאל, קלטי הרצה מימין -->
+        <SplitPane dividerPositions="0.55" prefHeight="160.0" VBox.vgrow="ALWAYS">
+            <items>
+
+                <!-- לוח שמאלי: משתנים + Cycles -->
+                <VBox styleClass="panel-left" prefWidth="100.0">
+                    <padding><Insets top="3.0" right="3.0" bottom="3.0" left="3.0"/></padding>
+                    <children>
+                        <Label styleClass="panel-title" text="Variables:"/>
+                        <TableView fx:id="variablesTable" prefHeight="400.0" VBox.vgrow="ALWAYS" maxWidth="170.0">
+                            <columns>
+                                <TableColumn fx:id="nameCol"  text="name"  prefWidth="85.0"/>
+                                <TableColumn fx:id="valueCol" text="value" prefWidth="85.0"/>
+                            </columns>
+                        </TableView>
+
+                        <HBox spacing="8.0">
+                            <padding><Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/></padding>
+                            <children>
+                                <Label styleClass="sub-title-panel" text="Cycles:" HBox.hgrow="ALWAYS"/>
+                                <Label id="cycles-value" fx:id="cyclesLabel" text="0"/>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <!-- לוח ימני: Inputs + Back -->
+                <VBox styleClass="panel-right" prefWidth="100.0">
+                    <padding><Insets top="3.0" right="3.0" bottom="3.0" left="3.0"/></padding>
+                    <children>
+                        <Label styleClass="panel-title" text="Execution Inputs:"/>
+                        <ScrollPane fx:id="inputsScroll" fitToWidth="true" prefHeight="220.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+                            <content>
+                                <!-- נשמר fx:id שלך (inputsContainer) כדי להתחבר לשדה @FXML -->
+                                <VBox fx:id="inputsContainer" spacing="8.0" prefHeight="200.0" styleClass="debugger-pane"/>
+                            </content>
+                        </ScrollPane>
+
+                        <!-- כפתור חזרה לדשבורד (התווסף) -->
+                        <HBox alignment="CENTER_RIGHT">
+                            <padding><Insets top="7.0" right="7.0" bottom="7.0"/></padding>
+                            <children>
+                                <Button fx:id="backToDashboardBtn" text="Back to dashboard"
+                                        onAction="#onBackToDashboardBtnListener"/>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+            </items>
+        </SplitPane>
+    </children>
+</VBox>

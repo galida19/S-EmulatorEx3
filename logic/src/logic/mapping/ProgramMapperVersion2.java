@@ -15,6 +15,7 @@ import logic.variable.VariableImpl;
 import logic.variable.VariableType;
 
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -26,9 +27,9 @@ public class ProgramMapperVersion2 {
         return (s == null) ? "" : s.trim();
     }
 
-    public static ProgramImpl toProgramImpl(SProgram sProgram) {
+    public static ProgramImpl toProgramImpl(SProgram sProgram,String username) {
         String name = t(sProgram.getName());
-        ProgramImpl program = new ProgramImpl(name, 0);
+        ProgramImpl program = new ProgramImpl(name, 0,username);
 
         SInstructions sIns = sProgram.getSInstructions();
         List<SInstruction> list = (sIns == null || sIns.getSInstruction() == null)
@@ -46,7 +47,7 @@ public class ProgramMapperVersion2 {
         SFunctions sFuncs = sProgram.getSFunctions();
         if (sFuncs != null && sFuncs.getSFunction() != null) {
             for (SFunction f : sFuncs.getSFunction()) {
-                Program fn = fromSFunctionToProgram(f);
+                Program fn = fromSFunctionToProgram(f,name,username);
                 if (program instanceof ProgramImpl pi) {
                     pi.addFunction(fn);
                 }
@@ -54,10 +55,19 @@ public class ProgramMapperVersion2 {
         }
         int maxDepth = program.findMaxDepth();
 
-        for(int i = 0; i < maxDepth; i++) {
-            setMaxDegreeOfExpansionForComplexInstruction(program);
-        }
+//        for(int i = 0; i < maxDepth; i++) {
+//            setMaxDegreeOfExpansionForComplexInstruction(program);
+//        }
         return program;
+    }
+
+    public static void updateMaxDegreeOfProgram(Program program, Map<String,Program> allFunctions) {
+        ProgramImpl programImpl = (ProgramImpl) program;
+        int maxDepth = programImpl.findMaxDepth();
+
+        for(int i = 0; i < maxDepth; i++) {
+            setMaxDegreeOfExpansionForComplexInstruction(program, allFunctions);
+        }
     }
 
     private static Instruction mapV2Instruction(SInstruction si, int instructionNumber) {
@@ -221,11 +231,11 @@ public class ProgramMapperVersion2 {
         }
     }
 
-    private static Program fromSFunctionToProgram(SFunction sFunction) {
+    private static Program fromSFunctionToProgram(SFunction sFunction, String programParent, String username) {
         String functionName = t(sFunction.getName());
         String userString = t(sFunction.getUserString());
 
-        Program fn = new Function(functionName, userString,0);
+        Program fn = new Function(functionName, userString,0,programParent,username);
 
         SInstructions ins = sFunction.getSInstructions();
         List<SInstruction> list =
@@ -241,24 +251,23 @@ public class ProgramMapperVersion2 {
     }
 
 
-    private static void setMaxDegreeOfExpansionForComplexInstruction(Program program) {
+    private static void setMaxDegreeOfExpansionForComplexInstruction(Program program, Map<String,Program> allFunctions) {
         List<Instruction> instructions = program.getInstructions();
         ProgramImpl programImpl = (ProgramImpl) program;
-        List<Program> functions = programImpl.getFunctions();
+        List<Program> newFunctions = programImpl.getFunctions();
 
-        for (Program function : functions) {
+        for (Program function : newFunctions) {
             List<Instruction> functionInstructions = function.getInstructions();
             for (Instruction instruction : functionInstructions) {
                 if(instruction instanceof ComplexInstruction complexInstruction)
-                    complexInstruction.updateDegreeOfExpansion(program);
+                    complexInstruction.updateDegreeOfExpansion(program, allFunctions);
             }
         }
 
         for (Instruction instruction : instructions) {
             if(instruction instanceof ComplexInstruction complexInstruction)
-                complexInstruction.updateDegreeOfExpansion(program);
+                complexInstruction.updateDegreeOfExpansion(program, allFunctions);
         }
-
     }
 
     public static Program findFunctionByName(List<Program> functions, String name) {

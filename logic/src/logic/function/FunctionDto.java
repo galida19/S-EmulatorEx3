@@ -9,29 +9,117 @@ import logic.program.Program;
 import logic.variable.Variable;
 import logic.variable.VariableType;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
 
 public class FunctionDto implements ProgramFunctionDto{
-    private final String functionName;
+    private final String programName;
     private final List<InstructionLineDto> instructions;
-    private final List<String> inputVariablesInOrder;
-    private final List<String> allVariablesInOrder;
-    private final List<String> labelsInOrder;
-    private final int functionDegree;
+    private final List<String> inputNames;
+    private final List<String> allTypeVariablesInOrder;
+    private final List<String> labelNames;
+    private final int degree;
     private final int maxDegree;
     private final String userString;
 
 
-    public FunctionDto(Program function, Program program) {
+//    public FunctionDto(Program function, Program program) {
+//        Function functionToDto = (Function) function;
+//
+//        this.functionName = function.getName();
+//
+//        this.inputVariablesInOrder = new ArrayList<>();
+//        this.labelsInOrder = new ArrayList<>();
+//        this.allVariablesInOrder = new ArrayList<>();
+//
+//        List<Integer> labelsNumbers = new ArrayList<>();
+//        List<Integer> inputVariablesNumbers = new ArrayList<>();
+//        List<Integer> workVariablesNumbers = new ArrayList<>();
+//
+//        List<Variable> allVars = function.getAllVariables();
+//        List<Label> labels = function.getAllLabels();
+//
+//        boolean sawExit = false;
+//        boolean sawY = false;
+//        int num;
+//        for (Label label : labels) {
+//            if (label instanceof LabelImpl labelImpl) {
+//                num = (labelImpl.getNumber());
+//                if (labelsNumbers.contains(num) == false) {
+//                    labelsNumbers.add(num);
+//                }
+//            }
+//
+//            if (label == FixedLabel.EXIT)
+//                sawExit = true;
+//        }
+//
+//        Collections.sort(labelsNumbers);
+//        for (Integer number : labelsNumbers) {
+//            labelsInOrder.add(("L" + number));
+//        }
+//
+//        if (sawExit)
+//            labelsInOrder.add(FixedLabel.EXIT.getLabelName());
+//
+//
+//       // System.out.println(allVars);
+//        for (Variable variable : allVars) {
+//            if (variable != null) {
+//                if (variable.getVariableType() == VariableType.INPUT) {
+//                    num = (variable.getNumber());
+//                    if (inputVariablesNumbers.contains(num) == false) {
+//                        inputVariablesNumbers.add(num);
+//                    }
+//                }
+//                if (variable.getVariableType() == VariableType.WORK) {
+//                    num = (variable.getNumber());
+//                    if (inputVariablesNumbers.contains(num) == false) {
+//                        workVariablesNumbers.add(num);
+//                    }
+//                }
+//                if (variable == Variable.RESULT) {
+//                        sawY = true;
+//                }
+//            }
+//        }
+//
+//            Collections.sort(inputVariablesNumbers);
+//            Collections.sort(workVariablesNumbers);
+//
+//            if (sawY) {
+//                allVariablesInOrder.add("y");
+//            }
+//
+//            for (Integer number : inputVariablesNumbers) {
+//                inputVariablesInOrder.add(("x" + number));
+//                allVariablesInOrder.add(("x" + number));
+//            }
+//
+//            for (Integer number : workVariablesNumbers) {
+//                allVariablesInOrder.add(("z" + number));
+//            }
+//
+//            List<Instruction> functionInstruction = function.getInstructions();
+//            this.instructions = new ArrayList<>();
+//
+//            for (Instruction instruction : functionInstruction) {
+//                this.instructions.add(new InstructionLineDto(instruction, program));
+//            }
+//        this.functionDegree = function.getDegree();
+//        this.userString = functionToDto.getUserString();
+//
+//        this.maxDegree = function.calculateMaxDegree();
+//        System.out.println(allVariablesInOrder);
+//        }
+
+    public FunctionDto(Program function, Map<String,Program> functions) {
         Function functionToDto = (Function) function;
 
-        this.functionName = function.getName();
+        this.programName = function.getName();
 
-        this.inputVariablesInOrder = new ArrayList<>();
-        this.labelsInOrder = new ArrayList<>();
-        this.allVariablesInOrder = new ArrayList<>();
+        this.inputNames =  new ArrayList<>();
+        this.labelNames = new ArrayList<>();
+        this.allTypeVariablesInOrder = new ArrayList<>();
 
         List<Integer> labelsNumbers = new ArrayList<>();
         List<Integer> inputVariablesNumbers = new ArrayList<>();
@@ -42,98 +130,92 @@ public class FunctionDto implements ProgramFunctionDto{
 
         boolean sawExit = false;
         boolean sawY = false;
-        int num;
-        for (Label label : labels) {
-            if (label instanceof LabelImpl labelImpl) {
-                num = (labelImpl.getNumber());
-                if (labelsNumbers.contains(num) == false) {
-                    labelsNumbers.add(num);
-                }
-            }
 
+        for(Label label : labels) {
+            if (label instanceof LabelImpl labelImpl)
+                labelsNumbers.add(labelImpl.getNumber());
             if (label == FixedLabel.EXIT)
                 sawExit = true;
         }
 
         Collections.sort(labelsNumbers);
-        for (Integer number : labelsNumbers) {
-            labelsInOrder.add(("L" + number));
+        for(Integer number : labelsNumbers) {
+            labelNames.add(("L" + number));
         }
 
         if (sawExit)
-            labelsInOrder.add(FixedLabel.EXIT.getLabelName());
+            labelNames.add(FixedLabel.EXIT.getLabelName());
 
 
-       // System.out.println(allVars);
-        for (Variable variable : allVars) {
-            if (variable != null) {
+        for(Variable variable : allVars) {
+            if(variable!=null){
                 if (variable.getVariableType() == VariableType.INPUT) {
-                    num = (variable.getNumber());
-                    if (inputVariablesNumbers.contains(num) == false) {
-                        inputVariablesNumbers.add(num);
-                    }
+                    inputVariablesNumbers.add(variable.getNumber());
                 }
                 if (variable.getVariableType() == VariableType.WORK) {
-                    num = (variable.getNumber());
-                    if (inputVariablesNumbers.contains(num) == false) {
-                        workVariablesNumbers.add(num);
-                    }
+                    workVariablesNumbers.add(variable.getNumber());
                 }
-                if (variable == Variable.RESULT) {
-                        sawY = true;
+                if (variable==Variable.RESULT) {
+                    sawY = true;
                 }
             }
         }
 
-            Collections.sort(inputVariablesNumbers);
-            Collections.sort(workVariablesNumbers);
+        Collections.sort(inputVariablesNumbers);
+        Collections.sort(workVariablesNumbers);
 
-            if (sawY) {
-                allVariablesInOrder.add("y");
-            }
+        if(sawY){
+            allTypeVariablesInOrder.add("y");
+        }
 
-            for (Integer number : inputVariablesNumbers) {
-                inputVariablesInOrder.add(("x" + number));
-                allVariablesInOrder.add(("x" + number));
-            }
+        for(Integer number : inputVariablesNumbers) {
+            inputNames.add(("x" + number));
+            allTypeVariablesInOrder.add(("x" + number));
+        }
 
-            for (Integer number : workVariablesNumbers) {
-                allVariablesInOrder.add(("z" + number));
-            }
+        for(Integer number : workVariablesNumbers) {
+            allTypeVariablesInOrder.add(("z" + number));
+        }
 
-            List<Instruction> functionInstruction = function.getInstructions();
-            this.instructions = new ArrayList<>();
+        List<Instruction> functionInstruction = function.getInstructions();
+        this.instructions = new ArrayList<>();
 
-            for (Instruction instruction : functionInstruction) {
-                this.instructions.add(new InstructionLineDto(instruction, program));
-            }
-        this.functionDegree = function.getDegree();
+        for (Instruction instruction : functionInstruction) {
+            this.instructions.add(new InstructionLineDto(instruction, functions));
+        }
+
+        this.degree = function.getDegree();
         this.userString = functionToDto.getUserString();
 
         this.maxDegree = function.calculateMaxDegree();
-        System.out.println(allVariablesInOrder);
-        }
+    }
 
+//    public FunctionDto() {
+//        this.instructions = new ArrayList<>();
+//        this.inputNames = new ArrayList<>();
+//        this.allTypeVariablesInOrder = new ArrayList<>();
+//        this.labelNames = new ArrayList<>();
+//    }
 
     @Override
-    public List<String> getAllTypeVariablesInOrder()
+    public List<String>  getAllTypeVariablesInOrder()
     {
-        return allVariablesInOrder;
+        return allTypeVariablesInOrder;
     }
 
     @Override
     public  String getProgramName() {
-        return functionName;
+        return programName;
     }
 
     @Override
     public List<String> getInputNames() {
-        return inputVariablesInOrder;
+        return inputNames;
     }
 
     @Override
     public List<String> getLabelNames() {
-        return labelsInOrder;
+        return labelNames;
     }
 
     @Override
@@ -143,12 +225,16 @@ public class FunctionDto implements ProgramFunctionDto{
 
     @Override
     public int getDegree() {
-        return functionDegree;
+        return degree;
     }
 
     @Override
     public int getMaxDegree() {
         return maxDegree;
+    }
+
+    public String getUserString() {
+        return userString;
     }
 
 }

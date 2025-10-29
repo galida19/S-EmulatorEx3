@@ -46,6 +46,8 @@ public class FunctionUtils {
 
     }
 
+
+
     public static boolean isVariableIsAFunction(String variableName) {
         boolean result = false;
         variableName = variableName.trim();
@@ -158,7 +160,7 @@ public class FunctionUtils {
         return arguments;
     }
 
-    public static String generateUserStringFunctionArguments(String functionArguments, List<Program> functions) {
+    public static String generateUserStringFunctionArguments(String functionArguments, Map<String, Program> functions) {
         String result;
         boolean isFunction;
 
@@ -170,7 +172,7 @@ public class FunctionUtils {
         for (String functionArg : functionArgs) {
             isFunction = isVariableIsAFunction(functionArg);
             if (isFunction) {
-                userStringFunctionArgument = FunctionUtils.splitArgument(functionArg, functions);
+                userStringFunctionArgument = FunctionUtils.mapArgument(functionArg, functions);
                 newFunctionArguments.add(userStringFunctionArgument);
             } else
                 newFunctionArguments.add(functionArg);
@@ -283,6 +285,67 @@ public class FunctionUtils {
             }
         }
         return functionToRun;
+    }
+
+    public static boolean isFunctionExist(String functionName, List<Program> functions){
+        for (Program function : functions) {
+            if(function.getName().equals(functionName)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static String mapArgument(String functionArg, Map<String, Program> functions) {
+        String result = "";
+        boolean isFunctionName = true;
+        boolean isArg = false;
+        boolean isFunction = false;
+        String functionName = "";
+
+        for (int i = 0; i < functionArg.length(); i++) {
+            char c = functionArg.charAt(i);
+            if(c=='('){
+                isFunctionName = true;
+                isFunction = true;
+                isArg = false;
+                result += c;
+            }
+            else if(c==','){
+                if(isFunction) {
+                    if (isFunctionName) {
+                        isFunctionName = false;
+                        isArg = true;
+                        isFunctionName = false;
+                        isArg = true;
+                        Function currFunction = (Function)functions.get(functionName);
+                        String userStringFunctionName = currFunction.getUserString();
+                        result += userStringFunctionName;
+                        functionName = "";
+                    }
+                }
+                result += c;
+            }
+            else if(c==')'){
+                if(isFunctionName) {
+                    Function currFunction = (Function)functions.get(functionName);
+                    String userStringFunctionName = currFunction.getUserString();
+                    result += userStringFunctionName;
+                }
+                isFunction = false;
+                isFunctionName = false;
+                isArg = true;
+                functionName = "";
+                result += c;
+            }
+            else{
+                if(isArg)
+                    result += c;
+                else
+                    functionName += c;
+            }
+        }
+        return result;
     }
 
 }

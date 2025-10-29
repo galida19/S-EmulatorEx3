@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="3.0"
+      stylesheets="@Users.css"
+      xmlns="http://javafx.com/javafx/24.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="client.component.dashboard.users.UsersController"
+      fillWidth="true">
+
+    <children>
+
+        <Label styleClass="sub-title" text="Available Users:">
+            <padding>
+                <Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/>
+            </padding>
+        </Label>
+
+        <TableView fx:id="availableUsersTbl"
+                   onMouseClicked="#onUserSelectedListener"
+                   VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="availableUsersColName" prefWidth="75.0" text="Name" />
+                <TableColumn fx:id="availableUsersColProgramsNumber" prefWidth="120.0" text="Programs Number" />
+                <TableColumn fx:id="availableUsersColFunctionsNumber" prefWidth="116.0" text="Functions Number" />
+                <TableColumn fx:id="availableUsersColCredits" prefWidth="75.0" text="Credits" />
+                <TableColumn fx:id="availableUsersColUsedCredit" prefWidth="100.0" text="Used Credits" />
+                <TableColumn fx:id="availableUsersColRunsNumber" prefWidth="90.0" text="Runs Number" />
+            </columns>
+        </TableView>
+
+        <HBox spacing="5.0">
+            <padding>
+                <Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/>
+            </padding>
+            <children>
+                <Button fx:id="unselectUserBtn"
+                        mnemonicParsing="false"
+                        onAction="#onUnselectedUserBtnListener"
+                        text="Unselect User"/>
+            </children>
+        </HBox>
+
+        <Label alignment="CENTER" styleClass="sub-title" text="Users History\Statistics Table:">
+            <padding>
+                <Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/>
+            </padding>
+        </Label>
+
+        <TableView fx:id="historyTbl"
+                   onMouseClicked="#onSelectedHistoryRunListener"
+                   VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="historyRunNumberCol" prefWidth="88.0" text="Run Number" />
+                <TableColumn fx:id="historyIsProgramCol" prefWidth="113.0" text="Program\Function" />
+                <TableColumn fx:id="historyNameCol" prefWidth="95.0" text="Name" />
+                <TableColumn fx:id="historyArchitectureCol" prefWidth="109.0" text="Architecture type" />
+                <TableColumn fx:id="historyDegreeCol" prefWidth="54.0" text="Degree" />
+                <TableColumn fx:id="historyResultCol" prefWidth="45.0" text="y" />
+                <TableColumn fx:id="historyCyclesCol" prefWidth="72.0" text="Cycles" />
+            </columns>
+        </TableView>
+
+        <!-- כפתורים משמאל והטבלה מימין באותו HBox -->
+        <HBox spacing="8.0">
+            <padding>
+                <Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/>
+            </padding>
+            <children>
+                <Button fx:id="showStatusBtn"
+                        mnemonicParsing="false"
+                        onAction="#onShowStatusBtnListener"
+                        text="Show status"
+                        visible="false"/>
+                <Button fx:id="reRunBtn"
+                        mnemonicParsing="false"
+                        onAction="#onReRunBtnListener"
+                        text="Re-Run"
+                        visible="false"/>
+
+                <!-- הטבלה והכותרת בצד ימין של הכפתורים -->
+                <VBox fx:id="showStatusVariablesVbox" spacing="3.0" visible="false">
+                    <children>
+                        <Label fx:id="chosenRunVariablesLbl" styleClass="sub-title" text="Chosen Run Variables status">
+                            <padding>
+                                <Insets top="5.0" right="5.0" bottom="5.0" left="5.0"/>
+                            </padding>
+                        </Label>
+
+                        <TableView fx:id="variablesStatusTable"
+                                   prefHeight="250.0"
+                                   prefWidth="400.0"
+                                   minHeight="200.0"
+                                   maxHeight="400.0">
+                        <columns>
+                                <TableColumn fx:id="variableNameCol" text="Name"/>
+                                <TableColumn fx:id="variableValueCol" text="Value"/>
+                            </columns>
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                            </columnResizePolicy>
+                        </TableView>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+
+    </children>
+</VBox>

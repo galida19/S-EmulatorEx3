@@ -90,6 +90,11 @@ public abstract class AbstractInstruction implements Instruction {
         return parent;
     }
 
+    @Override
+    public String getArchitecture() {
+        return instruction.getArchitecture();
+    }
+
     public void setMaxDegreeOfExpansion(int maxDegreeOfExpansion) {
         degreeOfExpansion = maxDegreeOfExpansion;
     }

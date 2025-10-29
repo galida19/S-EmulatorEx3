@@ -2,6 +2,7 @@ package logic.program;
 
 import java.util.*;
 
+import logic.function.FunctionDto;
 import logic.function.ProgramFunctionDto;
 import logic.instruction.Instruction;
 import logic.instruction.InstructionLineDto;
@@ -20,13 +21,14 @@ public class ProgramDescription implements ProgramFunctionDto {
     private final int degree;
     private final int maxDegree;
     private final List<String> allTypeVariablesInOrder;
+    private final List<FunctionDto> functions;
 
-
-    public ProgramDescription(Program program) {
+    public ProgramDescription(Program program, Map<String, Program> functions) {
         this.programName = program.getName();
         this.degree = program.getDegree();
         this.maxDegree = program.calculateMaxDegree();
         allTypeVariablesInOrder = new ArrayList<>();
+        this.functions = new ArrayList<>();
 
         List<Integer> labelsNumbers = new ArrayList<>();
         List<Integer> inputVariablesNumbers = new ArrayList<>();
@@ -94,8 +96,16 @@ public class ProgramDescription implements ProgramFunctionDto {
         }
             List<Instruction> instructions = program.getInstructions();
             for (Instruction instruction : instructions) {
-                this.instructions.add(new InstructionLineDto(instruction,program));
+                this.instructions.add(new InstructionLineDto(instruction,functions));//Functions
             }
+
+        ProgramImpl  programImpl = (ProgramImpl) program;
+        List<Program> programFunctions = programImpl.getFunctions();
+
+        for (Program function : programFunctions) {
+            FunctionDto newFunctionDto = new FunctionDto(function, functions);
+            this.functions.add(newFunctionDto);
+        }
 
         }
 

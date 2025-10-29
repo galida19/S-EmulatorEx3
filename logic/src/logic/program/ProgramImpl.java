@@ -1,6 +1,7 @@
 package logic.program;
 
 import logic.expansionContext.ExpansionContext;
+import logic.function.FunctionUtils;
 import logic.instruction.*;
 
 import java.util.*;
@@ -10,6 +11,7 @@ import logic.variable.Variable;
 import logic.label.Label;
 
 import static logic.expansionContext.ExpansionContext.copyFunctions;
+import static logic.expansionContext.ExpansionContext.getUsedNumbersZ;
 
 
 public class ProgramImpl implements Program {
@@ -20,15 +22,16 @@ public class ProgramImpl implements Program {
     private final List<Variable> variables;
     private final int degree;
     private final List<Program> functions;
+    private final String ownerName;
 
-    public ProgramImpl(String name, int degree) {
+    public ProgramImpl(String name, int degree,String ownerName) {
         this.name = name;
         instructions = new ArrayList<>();
         labels = new ArrayList<>();
         variables = new ArrayList<>();
         this.degree = degree;
         functions = new ArrayList<>();
-
+        this.ownerName = ownerName;
     }
 
     @Override
@@ -82,57 +85,57 @@ public class ProgramImpl implements Program {
     }
 
 
-    public Program expandProgram(Program programToExpand, int degreeToExpand) {
-
-        if (degreeToExpand <= 0) {
-            return programToExpand;
-        }
-
-        int nextDegree = programToExpand.getDegree() + 1;
-        Program next = expandOnce(programToExpand, nextDegree);
-
-        copyFunctions(programToExpand, next);
-
-        return expandProgram(next, degreeToExpand - 1);
-    }
-
-    public Program expandOnce(Program programToExpand, int nextDegree) {
-        ProgramImpl nextExpandedProgram = new ProgramImpl(programToExpand.getName(), nextDegree);
-
-        Set<Integer> zUsedNumbers     = ExpansionContext.getUsedNumbersZ(programToExpand.getAllVariables());
-        Set<Integer> usedLabelsNumbers = ExpansionContext.getUsedNumbersLabels(programToExpand.getAllLabels());
-
-        long instructionNumber = 1;
-
-        for (Instruction instruction : programToExpand.getInstructions()) {
-
-            if (instruction instanceof BasicInstruction basicInstruction) {
-                Instruction copyIns = basicInstruction.copyWithNumber(instructionNumber);
-                nextExpandedProgram.addInstruction(copyIns);
-                instructionNumber++;
-
-            } else if (instruction instanceof SyntheticInstruction synthInstruction) {
-
-                List<Instruction> expanded =
-                        synthInstruction.expand(zUsedNumbers, usedLabelsNumbers, instructionNumber);
-                for (Instruction inst : expanded) {
-                    nextExpandedProgram.addInstruction(inst);
-                }
-                instructionNumber += expanded.size();
-
-            } else if (instruction instanceof ComplexInstruction complexInstruction) {
-                List<Instruction> expanded =
-                        complexInstruction.expand(zUsedNumbers, usedLabelsNumbers, instructionNumber, programToExpand);
-
-                for (Instruction inst : expanded) {
-                    nextExpandedProgram.addInstruction(inst);
-                }
-                instructionNumber += expanded.size();
-            }
-        }
-
-        return nextExpandedProgram;
-    }
+//    public Program expandProgram(Program programToExpand, int degreeToExpand) {
+//
+//        if (degreeToExpand <= 0) {
+//            return programToExpand;
+//        }
+//
+//        int nextDegree = programToExpand.getDegree() + 1;
+//        Program next = expandOnce(programToExpand, nextDegree);
+//
+//        copyFunctions(programToExpand, next);
+//
+//        return expandProgram(next, degreeToExpand - 1);
+//    }
+//
+//    public Program expandOnce(Program programToExpand, int nextDegree) {
+//        ProgramImpl nextExpandedProgram = new ProgramImpl(programToExpand.getName(), nextDegree,ownerName);
+//
+//        Set<Integer> zUsedNumbers     = getUsedNumbersZ(programToExpand.getAllVariables());
+//        Set<Integer> usedLabelsNumbers = ExpansionContext.getUsedNumbersLabels(programToExpand.getAllLabels());
+//
+//        long instructionNumber = 1;
+//
+//        for (Instruction instruction : programToExpand.getInstructions()) {
+//
+//            if (instruction instanceof BasicInstruction basicInstruction) {
+//                Instruction copyIns = basicInstruction.copyWithNumber(instructionNumber);
+//                nextExpandedProgram.addInstruction(copyIns);
+//                instructionNumber++;
+//
+//            } else if (instruction instanceof SyntheticInstruction synthInstruction) {
+//
+//                List<Instruction> expanded =
+//                        synthInstruction.expand(zUsedNumbers, usedLabelsNumbers, instructionNumber);
+//                for (Instruction inst : expanded) {
+//                    nextExpandedProgram.addInstruction(inst);
+//                }
+//                instructionNumber += expanded.size();
+//
+//            } else if (instruction instanceof ComplexInstruction complexInstruction) {
+//                List<Instruction> expanded =
+//                        complexInstruction.expand(zUsedNumbers, usedLabelsNumbers, instructionNumber, programToExpand);
+//
+//                for (Instruction inst : expanded) {
+//                    nextExpandedProgram.addInstruction(inst);
+//                }
+//                instructionNumber += expanded.size();
+//            }
+//        }
+//
+//        return nextExpandedProgram;
+//    }
 
 
     @Override
@@ -190,5 +193,90 @@ public class ProgramImpl implements Program {
         return maxDepth;
     }
 
+    public boolean hasInvalidFunctionReferences(Map<String, ? extends Program> functions) {
+        boolean isFunctionFound;
+        boolean hasInvalidFunctionReferences = false;
+        List<Instruction> instructions = this.getInstructions();
+        List<Program> currProgramFunctions = this.getFunctions();
 
+        for (Instruction instr : instructions) {
+            if(instr instanceof QuoteInstruction quoteInstruction){
+                String functionName = quoteInstruction.getFunctionName();
+                isFunctionFound = FunctionUtils.isFunctionExist(functionName, currProgramFunctions);
+                if(!isFunctionFound){
+                    if(!functions.containsKey(functionName)){
+                        hasInvalidFunctionReferences = true;
+                        break;
+                    }
+                }
+            }
+        }
+        return hasInvalidFunctionReferences;
+    }
+
+    @Override
+    public String getUserName(){
+        return ownerName;
+    }
+
+    @Override
+    public Program expand(int desiredDegreeOfExpand, Map<String, Program> functions){
+        Program expandedProgram = this;
+        if (desiredDegreeOfExpand == 0)
+            return expandedProgram;
+
+        long instructionNumber;
+        Program nextExpandedProgram;
+        Program programToExpand = expandedProgram;
+        int programDegree =  desiredDegreeOfExpand;
+
+        while(desiredDegreeOfExpand>0){
+            nextExpandedProgram = new ProgramImpl(programToExpand.getName(), programDegree, this.ownerName); //new program
+            Set<Integer> zUsedNumbers, usedLabelsNumbers;
+
+            zUsedNumbers = getUsedNumbersZ(programToExpand.getAllVariables());
+            usedLabelsNumbers = ExpansionContext.getUsedNumbersLabels(programToExpand.getAllLabels());
+
+            instructionNumber = 1;
+
+            for(Instruction instruction : programToExpand.getInstructions()) {
+                if (instruction instanceof BasicInstruction unexpandableInstruction) {
+                    Instruction newInstruction = unexpandableInstruction.copyWithNumber(instructionNumber);
+                    nextExpandedProgram.addInstruction(newInstruction);
+                    instructionNumber++;
+                } else if (instruction instanceof SyntheticInstruction expandableInstruction) {
+                    List<Instruction> nextInstructions = expandableInstruction.expand(zUsedNumbers, usedLabelsNumbers, instructionNumber);
+
+                    for (Instruction nextInstruction : nextInstructions) {
+                        nextExpandedProgram.addInstruction(nextInstruction);
+                    }
+                    instructionNumber = instructionNumber + nextInstructions.size();
+                }
+                else{
+                    if(instruction instanceof ComplexInstruction complexInstruction) {
+                        Map<String,String>  oldAndNew = new HashMap<>();
+                        List<Instruction> nextInstructions = complexInstruction.expand(zUsedNumbers, usedLabelsNumbers, instructionNumber, functions);
+
+                        for (Instruction nextInstruction : nextInstructions) {
+                            nextExpandedProgram.addInstruction(nextInstruction);
+                        }
+                        instructionNumber = instructionNumber + nextInstructions.size();
+                    }
+                }
+            }
+            programToExpand = nextExpandedProgram;
+            desiredDegreeOfExpand--;
+        }
+
+        expandedProgram = programToExpand;
+
+        if(expandedProgram instanceof ProgramImpl expandedProgramImpl){
+            List<Program> parentFunctions = this.getFunctions();
+            for (Program function : parentFunctions) {
+                expandedProgramImpl.addFunction(function);
+            }
+        }
+
+        return expandedProgram;
+    }
 }

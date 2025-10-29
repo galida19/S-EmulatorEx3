@@ -1,6 +1,7 @@
 package logic.instruction;
 
 import logic.label.Label;
+import logic.program.Program;
 import logic.variable.Variable;
 import java.util.List;
 import java.util.Map;
@@ -19,5 +20,7 @@ public interface Instruction {
     int getDegreeOfExpansion();
     Instruction getParent();
     Instruction QuoteFunctionExpandHelper(Set<Integer> zUsedNumbers, Set<Integer> usedLabelsNumbers, long instructionNumber, Map<String, String> oldAndNew, Instruction parent);
-    public Instruction cloneWithDifferentNumber(long instructionNumber);
+    Instruction cloneWithDifferentNumber(long instructionNumber);
+    String getArchitecture();
+
 }

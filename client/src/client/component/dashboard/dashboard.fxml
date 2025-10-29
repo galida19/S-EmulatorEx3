@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="systemScrollPane"
+            fitToWidth="true" fitToHeight="true"
+            xmlns="http://javafx.com/javafx/24.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="client.component.dashboard.DashboardController">
+
+    <content>
+        <BorderPane styleClass="border-pane">
+
+            <!-- TOP BAR -->
+            <top>
+                <fx:include fx:id="topBar"
+                            source="topBar/topBar.fxml"
+                            BorderPane.alignment="TOP_LEFT"/>
+            </top>
+
+            <!-- CENTER: Users (left) | ProgramFunctions (right) -->
+            <center>
+                <SplitPane dividerPositions="0.5" BorderPane.alignment="CENTER">
+                    <items>
+
+                        <!-- LEFT: USERS -->
+                        <VBox alignment="TOP_LEFT">
+                            <fx:include fx:id="users"
+                                        source="users/users.fxml"
+                                        VBox.vgrow="ALWAYS"/>
+                        </VBox>
+
+                        <!-- RIGHT: PROGRAM FUNCTIONS
+                             שימי לב לשם התיקייה והקובץ: programFunctions/programFunctions.fxml -->
+                        <VBox alignment="TOP_LEFT">
+                            <fx:include fx:id="programFunctions"
+                                        source="programFunctions/programFunctions.fxml"
+                                        VBox.vgrow="ALWAYS"/>
+                        </VBox>
+
+                    </items>
+                </SplitPane>
+            </center>
+
+            <!-- ריקים לעתיד -->
+            <right/>
+            <bottom/>
+
+        </BorderPane>
+    </content>
+</ScrollPane>

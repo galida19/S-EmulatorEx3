@@ -22,6 +22,10 @@ public class DebugContextDto {
     private boolean finished;
     private int prevCycels;
     private long[] originalInput;
+    private String userName;
+    private  boolean isSuccess;
+    private double averageCredits;
+    public int currentInstructionsCycles;
 
     public DebugContextDto() {
         this.previousVariablesValues = Collections.emptyMap();
@@ -32,14 +36,17 @@ public class DebugContextDto {
         this.nextInstructionNumber = 0;
         this.finished = false;
         this.prevCycels = 0;
+        this.userName          = "";
+        this.averageCredits    = 0;
+        this.isSuccess        = false;
     }
 
-    public DebugContextDto(Map<String, Long> prev,
+    public DebugContextDto(boolean isSuccess,Map<String, Long> prev,
                            Map<String, Long> curr,
                            List<String> changed,
                            int cycles,
                            long nextInstructionNumber,
-                           boolean finished,int prevCycels,long previousInstructionNumber,long[] originalInput) {
+                           boolean finished,int prevCycels,long previousInstructionNumber,long[] originalInput,String userName) {
         setPreviousVariablesValues(prev);
         setCurrentVariablesValues(curr);
         setChangedVariableNames(changed);
@@ -49,6 +56,15 @@ public class DebugContextDto {
         this.prevCycels = prevCycels;
         this.previousInstructionNumber = previousInstructionNumber;
         this.originalInput = originalInput;
+        this.userName = userName;
+        this.averageCredits    = 0;
+        this.isSuccess        = isSuccess;
+        this.currentInstructionsCycles = 0;
+
+    }
+
+    public void setUserName(String userName) {
+        this.userName = userName;
     }
 
     // --- Getters ---
@@ -168,7 +184,7 @@ public class DebugContextDto {
         public Builder current(Map<String, Long> m) { this.curr = m; return this; }
         public Builder changed(List<String> c) { this.changed = c; return this; }
         public Builder cycles(int c) { this.cycles = c; return this; }
-        public Builder nextInstruction(long n) { this.next = n; return this; }
+        //public Builder nextInstruction(long n) { this.next = n; return this; }
         public Builder finished(boolean f) { this.finished = f; return this; }
 
         /*public DebugContextDto build() {
@@ -179,4 +195,33 @@ public class DebugContextDto {
     public void setOriginalVars(long[] originalInput) {
         this.originalInput = originalInput;
     }
+
+    public String getUserName() {
+        return userName;
+    }
+
+    public boolean isSuccess() {
+        return isSuccess;
+    }
+
+    public double getAverageCredits() {
+        return averageCredits;
+    }
+
+    public void setSuccess(boolean success) {
+        this.isSuccess=success;
+    }
+
+    public void setAverageCredits(double averageCredits) {
+        this.averageCredits = averageCredits;
+    }
+
+    public int getCurrentInstructionsCycles() {
+        return currentInstructionsCycles;
+    }
+
+    public void setCurrentInstructionsCycles(int currentInstructionsCycles) {
+        this.currentInstructionsCycles = currentInstructionsCycles;
+    }
+
 }

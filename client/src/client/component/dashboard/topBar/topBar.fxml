@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<GridPane prefWidth="700.0" stylesheets="@TopBar.css"
+          xmlns="http://javafx.com/javafx/24.0.1"
+          xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="client.component.dashboard.topBar.TopBarController">
+
+    <columnConstraints>
+        <ColumnConstraints prefWidth="100.0" hgrow="SOMETIMES"/>
+        <ColumnConstraints prefWidth="100.0" hgrow="SOMETIMES"/>
+        <ColumnConstraints prefWidth="241.717" maxWidth="250.463" hgrow="SOMETIMES"/>
+        <ColumnConstraints prefWidth="155.283" maxWidth="226.226" hgrow="SOMETIMES"/>
+    </columnConstraints>
+    <rowConstraints>
+        <RowConstraints vgrow="SOMETIMES"/>
+        <RowConstraints vgrow="SOMETIMES"/>
+    </rowConstraints>
+
+    <children>
+        <!-- שם משתמש -->
+        <HBox alignment="CENTER_LEFT" spacing="5">
+            <children>
+                <Label text="User Name:" styleClass="sub-title">
+                    <padding><Insets left="10"/></padding>
+                </Label>
+                <Label fx:id="userNameLbl" text="name" styleClass="value"/>
+            </children>
+        </HBox>
+
+        <!-- טעינת קובץ -->
+        <HBox GridPane.rowIndex="1" GridPane.columnSpan="3" spacing="5" prefWidth="410">
+            <padding><Insets left="5"/></padding>
+            <children>
+                <Button text="Load File" onAction="#onLoadFileBtnListener"/>
+                <TextField fx:id="fileTextField" editable="false"
+                           text="No program file was loaded in the system"
+                           prefHeight="26" prefWidth="430"/>
+            </children>
+        </HBox>
+
+        <!-- קרדיטים -->
+        <VBox GridPane.columnIndex="3" GridPane.rowSpan="2"
+              alignment="CENTER_RIGHT" spacing="7">
+            <GridPane.margin><Insets top="10"/></GridPane.margin>
+            <children>
+                <HBox alignment="CENTER_RIGHT" spacing="3">
+                    <padding><Insets right="5"/></padding>
+                    <children>
+                        <Label text="Available Credits:" styleClass="sub-title">
+                            <padding><Insets left="40"/></padding>
+                        </Label>
+                        <Label fx:id="availableCreditsLbl" text="0" styleClass="value"/>
+                    </children>
+                </HBox>
+                <HBox spacing="5" prefHeight="30">
+                    <children>
+                        <Button text="Charge Credits" onAction="#onChargeCreditsBtnListener"/>
+                        <TextField fx:id="chargeCreditsTextF" prefWidth="80"/>
+                    </children>
+                </HBox>
+            </children>
+        </VBox>
+    </children>
+</GridPane>

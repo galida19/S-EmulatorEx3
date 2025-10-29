@@ -5,6 +5,6 @@ import java.util.Map;
 
 public interface ProgramExecutor {
 
-    ExecutionRunDto run(int degreeOfExpansion, long runNumber,Map<String, Long> originalInputs,long... input);
+    ExecutionRunDto run(long credits,int degreeOfExpansion, long runNumber,Map<String, Long> originalInputs,long... input);
     Map<Variable, Long> variableState();
 }

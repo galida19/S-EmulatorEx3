@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.VBox?>
+
+<ScrollPane fx:id="systemScrollPane" fitToWidth="true"
+            fitToHeight="true"
+            xmlns="http://javafx.com/javafx/24.0.1"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="client.component.execution.MainExecutionController">
+
+    <content>
+        <BorderPane  styleClass="border-pane">
+
+            <top>
+                <fx:include fx:id="topBarExecution"
+                            source="/client/component/execution/topBar/topBar.fxml"
+                            BorderPane.alignment="TOP_LEFT" />
+            </top>
+
+            <!-- צד ימין (אם תוסיפו פאנל נוסף בעתיד) -->
+            <right>
+                <!-- כרגע ריק -->
+            </right>
+
+            <!-- אזור המרכז עם SplitPane לשתי מחיצות -->
+            <center>
+                <SplitPane dividerPositions="0.5" BorderPane.alignment="CENTER">
+                    <items>
+                        <!-- צד שמאל - הוראות -->
+                        <VBox alignment="TOP_LEFT">
+                            <fx:include fx:id="instructions"
+                                        source="/client/component/execution/instructions/instructions.fxml"
+                                        VBox.vgrow="ALWAYS" />
+                        </VBox>
+
+                        <!-- צד ימין - דיבאגר -->
+                        <VBox alignment="TOP_LEFT">
+                            <fx:include fx:id="debugger"
+                                        source="/client/component/execution/debugger/debugger.fxml"
+                                        VBox.vgrow="ALWAYS" />
+                        </VBox>
+                    </items>
+                </SplitPane>
+            </center>
+
+        </BorderPane>
+    </content>
+</ScrollPane>

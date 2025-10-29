@@ -27,6 +27,11 @@ public class DebugSession {
     private int ip = 0;                // instruction pointer (index)
     private int cycles = 0;
     private boolean finished = false;
+    Map<String, Long> recentChanges = new HashMap<>();
+    LinkedHashMap<String, Long> recenuCurrVars =  new LinkedHashMap<>();
+    long recentNextIns;
+    int recentPrevCyc;
+    long recentPrevIns;
 
     private final Deque<Snapshot> history = new ArrayDeque<>();
 
@@ -49,12 +54,20 @@ public class DebugSession {
     }
 
     public DebugSession(Program rootProgram, Program currentProgram,long[] inputs, Map<String, Long> originalInputs) {
+
+
         this.rootProgram = rootProgram;
         this.currentProgram = currentProgram;
         this.instructions = currentProgram.getInstructions();
+
         this.originalInputs= new long[inputs.length];
         for (int i = 0; i < inputs.length; i++) {
             this.originalInputs[i] = inputs[i];
+        }
+
+
+        if(originalInputs==null) {
+            originalInputs = java.util.Collections.emptyMap();
         }
 
         int i = 0;
@@ -76,121 +89,80 @@ public class DebugSession {
         });
     }
 
-    /** מבצע צעד אחד (Step Over) ומחזיר קונטקסט לציור ב־UI */
-     public DebugContextDto step() {
+
+    public DebugContextDto step(long credits,Map<String,Program> functions) {
         if (finished || ip < 0 || ip >= instructions.size()) {
             finished = true;
-            return buildDto(Map.of(), context.getAllVariables(), 0,0,ip+1,originalInputs);
+            return buildDto(0,true,Map.of(), context.getAllVariables(), 0, 0, ip+1, originalInputs);
         }
 
-         LinkedHashMap<String, Long> before = new LinkedHashMap<>(context.getAllVariables());
+        LinkedHashMap<String, Long> before = new LinkedHashMap<>(context.getAllVariables());
+        history.push(new Snapshot(ip, cycles, before, originalInputs));
 
-        history.push(new Snapshot(ip, cycles, before,originalInputs));
-
-         long prevLine = ip + 1;
+        long prevLine = ip + 1;
         Instruction ins = instructions.get(ip);
 
+        Map<String,Long> previousVariablesValues = this.context.getAllVariables();
         int prevCycels;
         Label nextLabel;
         int extraCyclesFromComplex = 0;
+        int currentInstructionsCycles;
 
         if (ins instanceof SimpleInstruction simple) {
             nextLabel = simple.execute(context);
         } else {
             ComplexInstruction complex = (ComplexInstruction) ins;
-            ComplexResultRunExecute r = complex.execute(context, rootProgram);
+            ComplexResultRunExecute r = complex.execute(context, functions);
             nextLabel = r.getNextLabel();
             extraCyclesFromComplex += r.getCycles();
         }
+        currentInstructionsCycles = ins.cycles() +extraCyclesFromComplex;
 
+        if(extraCyclesFromComplex+ins.cycles()>credits) {
+            return buildDto(currentInstructionsCycles,false,recentChanges,recenuCurrVars,recentNextIns,recentPrevCyc,recentPrevIns,originalInputs);
+        }
         prevCycels = cycles;
         cycles += ins.cycles() + extraCyclesFromComplex;
 
+        // --- (1) קידום מצביע + סימון סיום כאשר ip עובר את סוף הרשימה ---
         if (nextLabel == FixedLabel.EMPTY) {
             ip++;
-        } else if (nextLabel == FixedLabel.EXIT) {
+            if (ip >= instructions.size()) {   // ← הוסף תנאי זה
+                finished = true;
+            }
+        }
+        // --- (2) זיהוי EXIT גם לפי שם (לא רק לפי השוואת ==) ---
+        else if (nextLabel == FixedLabel.EXIT ||
+                FixedLabel.EXIT.getLabelName().equals(nextLabel.getLabelName())) {
             finished = true;
         } else {
             ip = indexOfLabel(nextLabel.getLabelName());
             if (ip >= instructions.size()) finished = true;
-        }
-
-         LinkedHashMap<String, Long> after = new LinkedHashMap<>(context.getAllVariables());
-        Map<String, Long> changed = diff(before, after);
-        List<String> varChanged =  new ArrayList<>();
-        for (Map.Entry<String, Long> entry : changed.entrySet()) {
-            varChanged.add(entry.getKey());
-        }
-        allChanged.add(varChanged);
-        long nextNumber = finished ? 0 : (ip + 1);
-
-        return buildDto(changed, after, nextNumber,prevCycels,prevLine,originalInputs);
-    }
-
-    /** נסיגה צעד אחד אחורה (Undo של ה-Step האחרון) */
-    public DebugContextDto stepBack() {
-        if (history.isEmpty()) {
-            return buildDto(
-                    Map.of(),
-                    new LinkedHashMap<>(context.getAllVariables()),
-                    currentNextNumber(),
-                    cycles,
-                    0L,
-                    originalInputs
-            );
-        }
-
-        LinkedHashMap<String, Long> stateWeUndo =
-                new LinkedHashMap<>(context.getAllVariables());
-
-        Snapshot s = history.pop();
-
-        ip     = s.ip;
-        cycles = s.cycles;
-        context.setAllVariables(new LinkedHashMap<>(s.vars));
-
-        LinkedHashMap<String, Long> restored =
-                new LinkedHashMap<>(context.getAllVariables());
-
-        List<String> names;
-        if(ip==0){
-            names = new ArrayList<>();
-        }
-        else
-            names = allChanged.get(ip-1);
-
-        Map<String, Long> changed = new LinkedHashMap<>();
-        Long idx = 0L;
-        if(ip!= 0)
-        {
-            for (String name : names) {
-                changed.put(name, idx);
-                idx = idx + 1;
+            // אופציונלי: אם התוית עצמה היא EXIT, נסמן סיום:
+            if (FixedLabel.EXIT.getLabelName().equals(nextLabel.getLabelName())) {
+                finished = true;
             }
         }
 
+        LinkedHashMap<String, Long> after = new LinkedHashMap<>(context.getAllVariables());
+        Map<String, Long> changed = diff(before, after);
+        List<String> varChanged = new ArrayList<>(changed.keySet());
+        allChanged.add(varChanged);
+
+        // --- (3) חישוב nextNumber אחרי שקבענו finished ---
+        long nextNumber = finished ? 0 : (ip + 1);
 
 
-        // 6) previousInstructionNumber: השורה שבוטלה (הצעד שביטלנו היה ב-ip של הסנאפּשוט)
-        long prevLineUndone = s.ip+1;
-
-        // 7) השורה הבאה לביצוע כעת
-        long nextNumber = currentNextNumber();
-
-        // 8) בניית ה-DTO
-        return buildDto(
-                changed,              // שמות/ערכים שהשתנו בעקבות ה-undo (לסימון ב-UI)
-                restored,             // מצב נוכחי אחרי השחזור
-                nextNumber,           // השורה הבאה לביצוע (1-based) או 0 אם הסתיים
-                cycles,               // cycles נוכחי (אחרי undo)
-                prevLineUndone,       // השורה שבוטלה (להדגשה "הקודמת")
-                originalInputs
-        );
+        return buildDto(currentInstructionsCycles,true,changed, after, nextNumber, prevCycels, prevLine, originalInputs);
     }
 
 
+
     public DebugContextDto snapshotOnly(long[] originalVars) {
-        return buildDto(Map.of(), context.getAllVariables(), currentNextNumber(),0,0L,originalVars);
+        for(String v : context.getAllVariables().keySet()) {
+            System.out.println(v + "=" + context.getAllVariables().get(v));
+        }
+        return buildDto(0,true,Map.of(), context.getAllVariables(), currentNextNumber(),0,0L,originalVars);
     }
 
     public boolean isFinished() { return finished; }
@@ -223,9 +195,10 @@ public class DebugSession {
         return ip + 1;
     }
 
-    private DebugContextDto buildDto(Map<String, Long> changedNow,
+    private DebugContextDto buildDto(int currCyc,boolean isSuccess,Map<String, Long> changedNow,
                                                        LinkedHashMap<String, Long> currentVars,
-                                                       long nextInstructionNumber,int prevCycels,long prevLine,long[] originalVars) {
+                                     long nextInstructionNumber,int prevCycels,long prevLine,long[] originalVars) {
+        System.out.println("[line] line=" + nextInstructionNumber);
         DebugContextDto dto = new DebugContextDto();
         dto.setPreviousVariablesValues(history.isEmpty() ? Map.of() : history.peek().vars);
         dto.setCurrentVariablesValues(currentVars);
@@ -236,6 +209,13 @@ public class DebugSession {
         dto.setPrevCycels(prevCycels);
         dto.setPreviousInstructionNumber(prevLine);
         dto.setOriginalVars(originalVars);
+        dto.setSuccess(isSuccess);
+        recentChanges = changedNow;
+        recenuCurrVars = currentVars;
+        recentNextIns = nextInstructionNumber;
+        recentPrevIns = prevLine;
+        recentPrevCyc = prevCycels;
+        dto.setCurrentInstructionsCycles(currCyc);
         return dto;
     }
 }

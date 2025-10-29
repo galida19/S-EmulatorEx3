@@ -1,0 +1,9 @@
+.sub-title {
+    -fx-font-weight: bold;
+    -fx-text-fill: #333;
+}
+
+.value {
+    -fx-text-fill: #1565c0;
+    -fx-font-size: 13px;
+}

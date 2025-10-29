@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.URL?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox minWidth="0.0" prefHeight="500.0"
+      xmlns="http://javafx.com/javafx/24.0.1" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="client.component.execution.instructions.InstructionsController">
+
+    <stylesheets>
+        <URL value="@instructions.css" />
+    </stylesheets>
+
+    <children>
+        <!-- טבלת ההוראות הראשית -->
+        <TableView fx:id="tblInstructions" maxHeight="400.0"
+                   onMouseClicked="#onInstructionSelectedListener"
+                   prefHeight="300.0" prefWidth="500.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn id="instructions_table_number" fx:id="colNumber"
+                             maxWidth="70.0" prefWidth="77.0" text="number" />
+                <TableColumn id="instructions_table_bs" fx:id="colType"
+                             maxWidth="35.0" minWidth="40.0" prefWidth="40" text="B\S" />
+                <TableColumn fx:id="colLabel" prefWidth="50" text="Label" />
+                <TableColumn id="instructions_table_instruction" fx:id="colInstructions"
+                             maxWidth="320" minWidth="160.0" prefWidth="265" text="Instruction" />
+                <TableColumn fx:id="colCycles" maxWidth="118.0" minWidth="25.33331298828125" prefWidth="68" text="Cycles" />
+                <TableColumn fx:id="colArchitecture" prefWidth="105" text="Architecture" />
+            </columns>
+        </TableView>
+
+        <!-- סיכומים -->
+        <HBox id="summaryBar" prefHeight="70.0" prefWidth="250.0" spacing="7.0" styleClass="summary_value" VBox.vgrow="NEVER">
+            <padding>
+                <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+            </padding>
+            <children>
+                <Label styleClass="summary_title" text="Summary:" />
+                <Label styleClass="summary_subtitle" text="Basic:" />
+                <Label id="lblBasicCount" fx:id="lblBaseTotal" styleClass="summary_value arch-badge" text="0" />
+                <Label styleClass="summary_subtitle" text="Synthetic:" />
+                <Label id="lblSyntheticCount" fx:id="lblSynthTotal" styleClass="summary_value arch-badge" text="0" />
+
+                <!-- מוני ארכיטקטורה -->
+                <Label fx:id="architectureITitle"   styleClass="summary_subtitle arch-badge" text="I:" />
+                <Label fx:id="lblArchitectureICount"  styleClass="summary_value arch-badge" text="0" />
+                <Label fx:id="architectureIITitle"  styleClass="summary_subtitle arch-badge" text="II:" />
+                <Label fx:id="lblArchitectureIICount" styleClass="summary_value arch-badge" text="0" />
+                <Label fx:id="architectureIIITitle" styleClass="summary_subtitle arch-badge" text="III:" />
+                <Label fx:id="lblArchitectureIIICount" styleClass="summary_value arch-badge" text="0" />
+                <Label fx:id="architectureIVTitle"  styleClass="summary_subtitle arch-badge" text="IV:" />
+                <Label fx:id="lblArchitectureIVCount" styleClass="summary_value arch-badge" text="0" />
+            </children>
+        </HBox>
+
+        <HBox alignment="CENTER" prefHeight="100.0" prefWidth="200.0">
+            <children>
+                <Label styleClass="history_title" text="Selected instruction history chain:" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets bottom="5.0" left="5.0" right="5.0" top="5.0" />
+                    </padding>
+                </Label>
+            </children>
+        </HBox>
+
+        <!-- טבלת השרשרת -->
+        <TableView fx:id="tblChainInstructions" prefHeight="300.0" prefWidth="200.0" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn id="instructions_chain_table_number" fx:id="chainColNumber" maxWidth="77.0" prefWidth="70.0" text="number" />
+                <TableColumn id="instructions_chain_table_bs" fx:id="chainColType" maxWidth="40.0" prefWidth="35.0" text="B\S" />
+                <TableColumn fx:id="chainColLabel" prefWidth="50.0" text="Label" />
+                <TableColumn id="instructions_chain_table_instruction" fx:id="chainColCommand" maxWidth="265" minWidth="100.0" prefWidth="265" text="Instruction" />
+                <TableColumn id="instructions_chain_table_cycles" fx:id="chainColCycles" maxWidth="118.0" minWidth="23.3333740234375" prefWidth="68" text="Cycles" />
+                <TableColumn fx:id="chainColArchitecture" prefWidth="105" text="Architecture" />
+            </columns>
+        </TableView>
+    </children>
+</VBox>

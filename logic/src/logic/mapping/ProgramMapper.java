@@ -20,9 +20,9 @@ public class ProgramMapper {
     private static final Pattern LABEL_PATTERN = Pattern.compile("^[lL](\\d+)$");
     private static String nt(String s) { return (s == null) ? "" : s.trim(); }
 
-    public static ProgramImpl toProgramImpl(SProgram sProgram) {
+    public static ProgramImpl toProgramImpl(SProgram sProgram,String userName) {
         String name = nt(sProgram.getName());
-        ProgramImpl program = new ProgramImpl(name,0);
+        ProgramImpl program = new ProgramImpl(name,0,userName);
 
         SInstructions sIns = sProgram.getSInstructions();
         List<SInstruction> list = (sIns == null || sIns.getSInstruction() == null)

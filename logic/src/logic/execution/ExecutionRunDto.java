@@ -9,17 +9,21 @@ public class ExecutionRunDto {
     private final long runNumber;
     private final int expansionDegree;
     private final long result;
-    private final Map<String,Long> variables;
+    private final Map<String,Long> allVariables;
     private final long[] inputs;
     private final int cycles;
+    private final boolean runSuccess;
+    private double averageCredits;
 
-    public ExecutionRunDto(long runNumber, int expansionDegree, long result, long[] inputs, int cycles, Map<String, Long> variables) {
+    public ExecutionRunDto(boolean isRunSuccess,long runNumber, int expansionDegree, long result, long[] inputs, int cycles, Map<String, Long> variables) {
         this.runNumber = runNumber;
         this.expansionDegree = expansionDegree;
         this.result = result;
         this.inputs = inputs;
         this.cycles = cycles;
-        this.variables = sortVarsForDisplay(variables);
+        this.allVariables = sortVarsForDisplay(variables);
+        this.runSuccess = isRunSuccess;
+        this.averageCredits = 0;
        // this.programInfo = programInfo;
     }
 
@@ -77,7 +81,7 @@ public class ExecutionRunDto {
     }
 
    public Map<String, Long> getVariables() {
-        return variables;
+        return allVariables;
    }
 
    public int getCycles() {
@@ -91,5 +95,18 @@ public class ExecutionRunDto {
    public long[] getInputs() {
         return inputs;
    }
+
+    public boolean isRunSuccess() {
+        return runSuccess;
+    }
+
+    public double getAverageCredits() {
+        return averageCredits;
+    }
+
+    public void setAverageCredits(double averageCredits) {
+        this.averageCredits = averageCredits;
+    }
+
 
 }

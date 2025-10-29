@@ -5,12 +5,14 @@ import logic.execution.ExecutionContext;
 import logic.program.Program;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public interface ComplexInstruction {
-    List<Instruction> expand(Set<Integer> zUsedNumbers, Set<Integer> usedLabelsNumbers, long instructionNumber, Program program);
-    String getInstructionDescription(Program program);
-    void updateDegreeOfExpansion(Program program);
+    //List<Instruction> expand(Set<Integer> zUsedNumbers, Set<Integer> usedLabelsNumbers, long instructionNumber, Program program);
+    String getInstructionDescription(Map<String, Program> functions);
+    void updateDegreeOfExpansion(Program program, Map<String,Program> allFunctions);
     int findDepthOfFunction();
-    public ComplexResultRunExecute execute(ExecutionContext context, Program program);
+    ComplexResultRunExecute execute(ExecutionContext context, Map<String, Program> functions);
+    List<Instruction> expand(Set<Integer> zUsedNumbers, Set<Integer> usedLabelsNumbers, long instructionNumber,  Map<String, Program> functions);
 }
